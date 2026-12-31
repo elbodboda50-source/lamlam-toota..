@@ -3,7 +3,6 @@ var cart = JSON.parse(localStorage.getItem('lamlam_cart') || '[]');
 var currentCategory = 'الكل';
 var searchWord = '';
 
-// منتجات تجريبية - هتظهر لو مفيش منتجات في الشيت
 var demoProducts = [
     { id: 1, name: 'سيارة سباق صغيرة', price: 150, oldPrice: 200, category: 'سيارات', image: '', stock: 10 },
     { id: 2, name: 'دبدوب كبير ناعم', price: 250, oldPrice: 0, category: 'دباديب', image: '', stock: 5 },
@@ -16,11 +15,8 @@ var demoProducts = [
 ];
 
 var allProducts = demoProducts;
-
-// رابط Google Sheets
 var SHEET_URL = "https://docs.google.com/spreadsheets/d/1UHyxTTKjgcsRLuGt785ekHSt9FbvYOMgBpQmJRjw-ME/export?format=csv";
 
-// قراءة CSV حتى لو فيه فواصل داخل أسماء المنتجات أو الروابط
 function parseCSV(csv) {
     var rows = [];
     var row = [];
@@ -59,7 +55,6 @@ function parseCSV(csv) {
     return rows;
 }
 
-// تحميل المنتجات من Google Sheets
 async function loadProducts() {
     try {
         var response = await fetch(SHEET_URL);
@@ -111,9 +106,9 @@ var CATS = [
 ];
 
 function renderCats() {
-    var html = '<div class="cat ' + (currentCategory === 'الكل' ? 'active' : '') + '" onclick="filterCat(\'الكل\')"> <div class="cat-circle">🌟</div> <span>الكل</span> </div>';
+    var html = '<div class="cat ' + (currentCategory === 'الكل' ? 'active' : '') + '" onclick="filterCat(\'الكل\')"><div class="cat-circle">🌟</div><span>الكل</span></div>';
     CATS.forEach(function (c) {
-        html += '<div class="cat ' + (currentCategory === c.name ? 'active' : '') + '" onclick="filterCat(\'' + c.name + '\')"> <div class="cat-circle">' + c.icon + '</div> <span>' + c.name + '</span> </div>';
+        html += '<div class="cat ' + (currentCategory === c.name ? 'active' : '') + '" onclick="filterCat(\'' + c.name + '\')"><div class="cat-circle">' + c.icon + '</div><span>' + c.name + '</span></div>';
     });
     document.getElementById('catsRow').innerHTML = html;
 }
@@ -153,7 +148,7 @@ function renderGrid() {
         var qty = getCartQty(p.id);
         var out = (p.stock > 0 && p.stock < 999 && qty >= p.stock);
         var off = p.oldPrice > 0 ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
-        html += '<div class="card"> <div class="card-img">';
+        html += '<div class="card"><div class="card-img">';
         if (p.image) {
             html += '<img src="' + p.image + '" onerror="this.style.display=\'none\';this.parentElement.innerHTML=\'🎁\'">';
         } else {
@@ -162,11 +157,11 @@ function renderGrid() {
         if (off > 0) {
             html += '<span class="sale">خصم ' + off + '%</span>';
         }
-        html += '<button class="fav"> <i class="far fa-heart"></i> </button> </div> <div class="card-body">';
-        html += '<h4>' + p.name + '</h4> <div class="cat-name">' + p.category + '</div>';
-        html += '<div class="stars"> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star-half-alt"></i> <span>(4.5)</span> </div>';
-        html += '<div class="price-row"> <div class="price">' + p.price + ' جنيه' + (p.oldPrice > 0 ? ' <span class="old">' + p.oldPrice + '</span>' : '') + '</div>';
-        html += '<button class="cart-add" onclick="addToCart(\'' + p.id + '\')" ' + (out ? 'disabled' : '') + '> <i class="fas ' + (out ? 'fa-ban' : 'fa-cart-plus') + '"></i> </button> </div> </div> </div>';
+        html += '<button class="fav"><i class="far fa-heart"></i></button></div><div class="card-body">';
+        html += '<h4>' + p.name + '</h4><div class="cat-name">' + p.category + '</div>';
+        html += '<div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i><span>(4.5)</span></div>';
+        html += '<div class="price-row"><div class="price">' + p.price + ' جنيه' + (p.oldPrice > 0 ? ' <span class="old">' + p.oldPrice + '</span>' : '') + '</div>';
+        html += '<button class="cart-add" onclick="addToCart(\'' + p.id + '\')" ' + (out ? 'disabled' : '') + '><i class="fas ' + (out ? 'fa-ban' : 'fa-cart-plus') + '"></i></button></div></div></div>';
     });
     el.innerHTML = html;
 }
@@ -244,14 +239,14 @@ function closeCart() {
 function renderCart() {
     var el = document.getElementById('cartItems');
     if (!cart.length) {
-        el.innerHTML = '<div class="m-empty"> <i class="fas fa-shopping-basket"></i> السلة فاضية </div>';
+        el.innerHTML = '<div class="m-empty"><i class="fas fa-shopping-basket"></i>السلة فاضية</div>';
         document.getElementById('cartTotal').style.display = 'none';
         document.getElementById('checkoutSection').style.display = 'none';
         return;
     }
     var html = '';
     cart.forEach(function (i) {
-        html += '<div class="ci"> <div> <h5>' + i.name + '</h5> <div class="cip">' + i.price + ' × ' + i.qty + ' = ' + (i.price * i.qty) + ' جنيه</div> </div> <div class="qc"> <button onclick="changeQty(\'' + i.id + '\',1)">+</button> <span>' + i.qty + '</span> <button onclick="changeQty(\'' + i.id + '\',-1)">−</button> </div> </div>';
+        html += '<div class="ci"><div><h5>' + i.name + '</h5><div class="cip">' + i.price + ' × ' + i.qty + ' = ' + (i.price * i.qty) + ' جنيه</div></div><div class="qc"><button onclick="changeQty(\'' + i.id + '\',1)">+</button><span>' + i.qty + '</span><button onclick="changeQty(\'' + i.id + '\',-1)">−</button></div></div>';
     });
     el.innerHTML = html;
     var t = 0;
